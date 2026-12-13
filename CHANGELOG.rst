@@ -4,7 +4,8 @@ Changelog
 - :support:`-` this repo now follows the style guide's formatting: black and
   isort, with ruff checking only ``CPY001``, ``I002`` and ``PTH``; files gained
   copyright notices and ``from __future__ import annotations``. The bundled
-  style guide is now da3d444 (A5: the ``format-check.yaml`` workflow).
+  style guide is now c737bcc (A5: the ``format-check.yaml`` workflow;
+  black and isort marked for Python 3.11+; isort skips git-ignored files).
 - :feature:`-` update the bundled style guide to a1aa520: black formats and
   isort sorts again, and ruff only checks ``CPY001``, ``I002`` and ``PTH``.
   ``audit`` checks ``[tool.black]`` and ``[tool.isort]`` (F2, F4-F6), flags
