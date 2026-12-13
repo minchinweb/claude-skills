@@ -52,7 +52,8 @@ DEPRECATED_RUFF_TOP = {
     "isort",
     "flake8-copyright",
 }
-WANTED_RULES = {"A", "B", "E", "W", "I", "N", "PTH", "RUF", "SIM", "UP", "YTT"}
+# F3: ruff checks exactly these; black formats and isort sorts
+WANTED_RULES = {"CPY001", "I002", "PTH"}
 SKIP_DIRS = {
     ".venv",
     "env",
@@ -95,11 +96,9 @@ def check_homeassistant(root, pp, project, tool, wf, add) -> None:
             add("H8", f"{rel}/strings.json missing", "check")
     if not (root / "hacs.json").exists():
         add("H2", "hacs.json missing")
-    first_party = (
-        tool.get("ruff", {}).get("lint", {}).get("isort", {}).get("known-first-party")
-    )
+    first_party = tool.get("isort", {}).get("known_first_party")
     if "custom_components" not in (first_party or []):
-        add("H2", "isort known-first-party lacks 'custom_components'")
+        add("H2", "[tool.isort] known_first_party lacks 'custom_components'")
     if project.get("version") != "0":
         add("H3", "pyproject version should be '0'; manifest.json has the version")
     if (root / "invoke.yaml").exists():
@@ -162,54 +161,78 @@ def main() -> int:
     homeassistant = kind == "homeassistant"
     packaged = kind not in ("tooling", "homeassistant")
 
-    # --- F: ruff ---------------------------------------------------------
-    for t in ("black", "isort", "flake8"):
-        if t in tool:
-            add("F1", f"[tool.{t}] present; remove it (ruff replaces it)")
+    # --- F: black, isort, ruff ------------------------------------------
+    if "flake8" in tool:
+        add("F1", "[tool.flake8] present; remove it (ruff checks the F3 rules)")
     all_deps = [d for d in project.get("dependencies", []) if isinstance(d, str)]
     for grp in list(pp.get("dependency-groups", {}).values()) + list(
         project.get("optional-dependencies", {}).values()
     ):
         all_deps += [d for d in grp if isinstance(d, str)]
     for d in all_deps:
-        if re.match(r"(black|isort|flake8|flake8-pyproject)\b", d, re.IGNORECASE):
-            add("F1", f"dependency {d!r}; ruff replaces it")
+        if re.match(r"flake8\b", d, re.IGNORECASE):
+            add("F1", f"dependency {d!r}; flake8 is not used")
+
+    black = tool.get("black")
+    if black is None:
+        add("F5", "no [tool.black] configuration")
+    else:
+        if black.get("line-length") != 88:
+            add("F2", f"black line-length is {black.get('line-length')!r}, want 88")
+        if not black.get("force-exclude"):
+            add("F6", "black force-exclude not set", "check")
+
+    iso = tool.get("isort")
+    if iso is None:
+        add("F4", "no [tool.isort] configuration")
+    else:
+        if iso.get("profile") != "black":
+            add("F4", f"isort profile is {iso.get('profile')!r}, want 'black'")
+        if iso.get("line_length") != 88:
+            add("F2", f"isort line_length is {iso.get('line_length')!r}, want 88")
+        if iso.get("force_sort_within_sections") is not True:
+            add("F4", "isort force_sort_within_sections is not true")
+        sections = [s.upper() for s in iso.get("sections", [])]
+        for s in ("django", "pelican"):
+            if s.upper() not in sections or f"known_{s}" not in iso:
+                add("F4", f"isort section {s!r} missing from sections/known_{s}")
+        if iso.get("filter_files") is not True:
+            add("F6", "isort filter_files is not true", "check")
+
     ruff = tool.get("ruff")
     if ruff is None:
         add("F3", "no [tool.ruff] configuration")
     else:
-        if ruff.get("line-length") != 88:
-            add("F2", f"line-length is {ruff.get('line-length')!r}, want 88")
         for k in sorted(DEPRECATED_RUFF_TOP & ruff.keys()):
             add(
                 "F3", f"[tool.ruff] top-level {k!r} is deprecated; use [tool.ruff.lint]"
             )
+        if "format" in ruff:
+            add("F1", "[tool.ruff.format] present; black formats, not ruff")
         lint = ruff.get("lint", {})
+        if lint.get("extend-select"):
+            add("F3", "lint.extend-select used; use select (ruff's defaults off)")
         sel = set(lint.get("extend-select", [])) | set(lint.get("select", []))
         missing = WANTED_RULES - sel
         if missing:
-            add("F3", f"rule families not selected: {' '.join(sorted(missing))}")
-        if lint.get("future-annotations") is not True:
-            add("F3", "lint.future-annotations is not true")
-        iso = lint.get("isort", {})
-        if iso.get("force-sort-within-sections") is not True:
-            add("F4", "isort.force-sort-within-sections is not true")
-        for s in ("django", "pelican"):
-            if s not in iso.get("section-order", []) or s not in iso.get(
-                "sections", {}
-            ):
-                add("F4", f"isort section {s!r} missing from section-order/sections")
-        fmt = ruff.get("format", {})
-        if fmt.get("line-ending") != "auto":
-            add("F5", f"format.line-ending is {fmt.get('line-ending')!r}, want 'auto'")
-        if fmt.get("docstring-code-format") is not True:
-            add("F5", "format.docstring-code-format is not true")
+            add("F3", f"rules not selected: {' '.join(sorted(missing))}")
+        extra = sel - WANTED_RULES
+        if extra:
+            add("F3", f"rules beyond F3's list: {' '.join(sorted(extra))}", "check")
         if ruff.get("force-exclude") is not True:
-            add("F6", "force-exclude is not true")
+            add("F6", "ruff force-exclude is not true")
     joined = " ".join(all_deps)
     # minchin.tasks depends on taplo and validate-pyproject
     shared_tasks_dep = re.search(r"minchin[.-]tasks", joined, re.IGNORECASE)
-    for need in ("ruff", "taplo", "validate-pyproject", "invoke", "pytest"):
+    for need in (
+        "black",
+        "isort",
+        "ruff",
+        "taplo",
+        "validate-pyproject",
+        "invoke",
+        "pytest",
+    ):
         if need in ("taplo", "validate-pyproject") and shared_tasks_dep:
             continue
         if need not in joined:

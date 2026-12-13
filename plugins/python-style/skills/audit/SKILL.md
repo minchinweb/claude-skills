@@ -1,6 +1,6 @@
 ---
 name: audit
-description: Audit a Python project against MinchinWeb's Python style guide (python-style-guide/STYLE.md) and bring it into line, or set up a new Python project the same way. Use whenever the user asks to audit, lint-check, modernize, migrate or standardize a Python package or app; to move a project to uv, ruff or a pyproject.toml-only setup; to retire black, isort, flake8, pip-tools, setup.py or .requirements; to check filename casing, tests location or CI workflows; to start a new Python project or library; or says "match my style guide", even if they don't name the guide.
+description: Audit a Python project against MinchinWeb's Python style guide (python-style-guide/STYLE.md) and bring it into line, or set up a new Python project the same way. Use whenever the user asks to audit, lint-check, modernize, migrate or standardize a Python package or app; to move a project to uv, black and isort, or a pyproject.toml-only setup; to retire ruff's formatter, flake8, pip-tools, setup.py or .requirements; to check filename casing, tests location or CI workflows; to start a new Python project or library; or says "match my style guide", even if they don't name the guide.
 ---
 
 # Python style audit (`/python-style:audit`)
@@ -66,11 +66,15 @@ leaves the project working:
    `[project.dependencies]` and `dev/docs/release.in` into
    `[dependency-groups]` (keep any version-floor comments), delete
    `.requirements/` and root `requirements*.txt`, then `uv lock`.
-4. **Ruff** (F1-F9): replace the `[tool.black]`/`[tool.isort]`/`[tool.flake8]`
-   tables with the template's ruff config, keeping real per-project settings
-   (extra isort sections, per-file ignores, excludes). Remove black, isort,
-   flake8 from dependencies. Run `uv run invoke format` once, and commit the
-   mass reformat on its own so `git blame` can skip it.
+4. **Formatting and linting** (F1-F9): bring `[tool.black]`, `[tool.isort]`
+   and `[tool.ruff]` in line with the template: black formats, isort sorts,
+   and ruff `select`s only the F3 rules. Remove `[tool.flake8]`,
+   `[tool.ruff.format]` and ruff's wider rule sets. Keep real per-project
+   settings (extra isort sections, per-file ignores, excludes); on a project
+   that was on ruff, carry `[tool.ruff.lint.isort]` settings over to
+   `[tool.isort]`. Remove flake8 from dependencies; add black and isort.
+   Run `uv run invoke format` once, and commit the mass reformat on its own
+   so `git blame` can skip it.
 5. **Tests** (L3): move top-level `test/`/`tests/` into
    `minchin/<name>/tests/` with `git mv`, fix relative imports, set
    `testpaths = ["minchin"]`, and run `uv run pytest`.

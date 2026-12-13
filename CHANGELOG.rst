@@ -1,6 +1,11 @@
 Changelog
 =========
 
+- :feature:`-` update the bundled style guide to a1aa520: black formats and
+  isort sorts again, and ruff only checks ``CPY001``, ``I002`` and ``PTH``.
+  ``audit`` checks ``[tool.black]`` and ``[tool.isort]`` (F2, F4-F6), flags
+  ``[tool.ruff.format]``, ``extend-select`` and extra ruff rules, and reads
+  H2's ``known_first_party`` from ``[tool.isort]``.
 - :feature:`-` ``readable-layout-plain`` 0.6.3: the end-of-turn rule shows
   when its turn ended, not the time it was last drawn; a rule whose turn end is
   not known shows no clock. A resumed session's rules get their times from the

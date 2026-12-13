@@ -64,10 +64,10 @@ def tooling_repo(tmp_path: Path) -> Path:
 
 def test_old_library_hits_the_expected_rules(old_library: Path) -> None:
     found = rules(audit(old_library))
-    # F1 black/isort, F3 no ruff config, D2 pip-tools layering, D3 no
+    # F2 line length 120, F3 no ruff config, D2 pip-tools layering, D3 no
     # lockfile, P1 setup.py, P2 old setuptools, P3 requires-python, L1
     # namespace __init__, L3 top-level tests, L4 env/ and filename casing
-    assert {"F1", "F3", "D2", "D3", "P1", "P2", "P3", "L1", "L3", "L4"} <= found
+    assert {"F2", "F3", "D2", "D3", "P1", "P2", "P3", "L1", "L3", "L4"} <= found
 
 
 def test_wrong_filename_case_is_reported(old_library: Path) -> None:
@@ -76,6 +76,35 @@ def test_wrong_filename_case_is_reported(old_library: Path) -> None:
 
 def test_dynamic_dependencies_are_reported(old_library: Path) -> None:
     assert any("dynamic" in m for m in messages(audit(old_library), "D2"))
+
+
+def test_ruff_era_config_is_reported(tmp_path: Path) -> None:
+    """A project on the old all-ruff setup: ruff formats and sorts."""
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "x"\n'
+        "[tool.ruff]\nline-length = 88\nforce-exclude = true\n"
+        "[tool.ruff.format]\nline-ending = 'auto'\n"
+        "[tool.ruff.lint]\nextend-select = ['I', 'PTH', 'UP']\n",
+        encoding="utf8",
+    )
+    findings = audit(tmp_path)
+    fixes = " | ".join(f"{f['rule']}: {f['msg']}" for f in findings)
+    assert "F1: [tool.ruff.format] present" in fixes
+    assert "F3: lint.extend-select used" in fixes
+    assert "F3: rules not selected: CPY001 I002" in fixes
+    assert "F4: no [tool.isort]" in fixes
+    assert "F5: no [tool.black]" in fixes
+    checks = messages([f for f in findings if f["level"] == "check"], "F3")
+    assert checks == ["rules beyond F3's list: I UP"]
+
+
+def test_template_config_passes_the_f_rules(tmp_path: Path) -> None:
+    template = SKILLS.parent / "python-style-guide" / "templates" / "pyproject.toml"
+    (tmp_path / "pyproject.toml").write_text(
+        template.read_text(encoding="utf8"), encoding="utf8"
+    )
+    findings = audit(tmp_path)
+    assert not [f for f in findings if f["rule"].startswith("F")]
 
 
 def test_tooling_kind_skips_packaging_rules(tooling_repo: Path) -> None:
@@ -162,8 +191,8 @@ kind = "homeassistant"
 [tool.uv]
 package = false
 
-[tool.ruff.lint.isort]
-known-first-party = ["custom_components"]
+[tool.isort]
+known_first_party = ["custom_components"]
 """
 
 
