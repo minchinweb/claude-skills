@@ -1,3 +1,4 @@
+# Copyright (c) 2026 W. Minchin (MinchinWeb)
 """Tests for the python-style audit and survey scripts."""
 
 from __future__ import annotations

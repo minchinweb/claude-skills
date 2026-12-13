@@ -1,3 +1,4 @@
+# Copyright (c) 2026 W. Minchin (MinchinWeb)
 from __future__ import annotations
 
 import json

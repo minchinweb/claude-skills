@@ -1,3 +1,4 @@
+# Copyright (c) 2026 W. Minchin (MinchinWeb)
 """Tests for the claude-setup install-statusline script."""
 
 from __future__ import annotations

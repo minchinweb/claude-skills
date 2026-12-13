@@ -1,3 +1,4 @@
+# Copyright (c) 2026 W. Minchin (MinchinWeb)
 """Find when prompts and answers in a session transcript were written.
 
 Usage: python stamps.py TRANSCRIPT < request.json

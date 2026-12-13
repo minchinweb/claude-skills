@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025 Alireza Rezvani (upstream commit-craft; see NOTICE.md)
+# Copyright (c) 2026 W. Minchin (MinchinWeb)
 """Lint one commit message against MinchinWeb's commit style (see SKILL.md).
 
 The style: a subject that starts with the robot emoji, says what the change

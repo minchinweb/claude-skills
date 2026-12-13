@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 W. Minchin (MinchinWeb)
 """PreToolUse hook: stop `git commit` when the secret gate finds a blocker.
 
 Claude Code passes the tool call as JSON on stdin. For a Bash call that runs

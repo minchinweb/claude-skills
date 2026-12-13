@@ -1,3 +1,4 @@
+# Copyright (c) 2026 W. Minchin (MinchinWeb)
 """Mechanical checks of a Python project against python-style-guide/STYLE.md.
 
 Usage: python audit.py PROJECT_DIR [--json]

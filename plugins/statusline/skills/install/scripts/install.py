@@ -1,3 +1,4 @@
+# Copyright (c) 2026 W. Minchin (MinchinWeb)
 """Install the bundled status line into ~/.claude and point settings.json at it.
 
 Exit codes: 0 installed or updated, 1 error, 2 a different status line is already

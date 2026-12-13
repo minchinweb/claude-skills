@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2025 Alireza Rezvani (upstream commit-craft; see NOTICE.md)
+# Copyright (c) 2026 W. Minchin (MinchinWeb)
 """Refuse to commit credentials: scan the lines a commit adds, before it exists.
 
 Reads the staged diff (`git diff --cached`) by default, a commit range with

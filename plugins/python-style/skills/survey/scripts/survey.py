@@ -1,3 +1,4 @@
+# Copyright (c) 2026 W. Minchin (MinchinWeb)
 """Survey many Python projects against the style guide and write DEVIATIONS.md.
 
 Usage: python survey.py ROOT OUT_FILE [--include-forks] [--owner NAME]
