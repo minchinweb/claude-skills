@@ -15,6 +15,8 @@ before the add happens, so newly added files in it are not seen. /git:commit
 stages in a separate call, so it is covered.
 """
 
+from __future__ import annotations
+
 import json
 import os
 from pathlib import Path

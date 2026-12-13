@@ -10,6 +10,8 @@ transcript holds, the time of its last assistant message (when the last turn
 ended), and when each turn ended, keyed by its duration in milliseconds.
 """
 
+from __future__ import annotations
+
 from datetime import datetime
 import json
 from pathlib import Path

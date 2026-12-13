@@ -30,6 +30,8 @@ a missing body is a warning, not a blocker.
 Deterministic, stdlib only, no network.
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import re

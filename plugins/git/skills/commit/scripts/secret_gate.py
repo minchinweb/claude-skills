@@ -32,6 +32,8 @@ Changes from upstream commit-craft (see NOTICE.md):
   - the default allowlist is .git-commit-allow, not .commit-craft-allow
 """
 
+from __future__ import annotations
+
 import argparse
 import fnmatch
 import hashlib

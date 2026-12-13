@@ -105,3 +105,7 @@ required-imports = ["from __future__ import annotations"]
 "docs/conf.py" = ["I002"]   # Sphinx
 "pelicanconf.py" = ["I002"] # Pelican
 "publishconf.py" = ["I002"] # Pelican (`from pelicanconf import *`)
+# Derived from upstream commit-craft (see NOTICE.md); keep their code close to
+# it rather than rewriting it for pathlib.
+"plugins/git/skills/commit/scripts/message_linter.py" = ["PTH"]
+"plugins/git/skills/commit/scripts/secret_gate.py" = ["PTH"]
