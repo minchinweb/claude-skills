@@ -9,9 +9,11 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+  "black >= 26.12",
   "invoke >= 2.2",
+  "isort >= 9.0",
   "pytest >= 8",
-  "ruff >= 0.14",
+  "ruff >= 0.17",
   "taplo >= 0.9",               # formats pyproject.toml
   "validate-pyproject >= 0.24", # checks pyproject.toml against the schemas
 ]
@@ -23,60 +25,83 @@ kind = "tooling"
 # not built or installed as a package
 package = false
 
+[tool.black]
+line-length = 88
+# Regex; also skips these paths when they are given explicitly (the submodule
+# is managed in its own repo). Target versions come from `requires-python`.
+force-exclude = "/(_build|migrations|plugins/python-style/python-style-guide)/"
+
+[tool.isort]
+profile = "black"
+line_length = 88
+# Sort imports within their section independent of the import type
+force_sort_within_sections = true
+known_first_party = ["minchin"]
+# also skip these paths when they are given explicitly
+extend_skip_glob = [
+  "_build/*",
+  "*/migrations/*",
+  "plugins/python-style/python-style-guide/*", # submodule; managed in its own repo
+]
+filter_files = true
+# Framework sections are standard boilerplate; an unused one costs nothing.
+# Delete a section's name from `sections` only if its package clashes.
+known_django = ["django"]
+known_pelican = ["pelican"]
+sections = [
+  "FUTURE",
+  "STDLIB",
+  "DJANGO",
+  "PELICAN",
+  "THIRDPARTY",
+  "FIRSTPARTY",
+  "LOCALFOLDER",
+]
+
 [tool.pytest.ini_options]
 addopts = ["--import-mode=importlib"]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 88
 # also skip excluded paths when a path is given explicitly
 force-exclude = true
+# Generated code
 extend-exclude = [
   "_build",
+  "**/migrations/*.py",
   "plugins/python-style/python-style-guide", # submodule; managed in its own repo
 ]
 
-[tool.ruff.format]
-# Reformat code snippets in docstrings.
-docstring-code-format = true
-# Keep each file's existing line endings, so Windows (CRLF working tree) and
-# the Linux CI runner don't fight each other.
-line-ending = "auto"
-
 [tool.ruff.lint]
-# Enable `from __future__ import annotations` imports
-future-annotations = true
-# Added to ruff's default (E4, E7, E9, F)
-extend-select = [
-  "A",   # shadowing builtin names
-  "B",   # bugbear
-  "E",
-  "W",   # pycodestyle
-  "I",   # isort
-  "N",   # PEP8 naming
-  "PTH", # use pathlib
-  "RUF", # ruff-specific
-  "SIM", # simplify
-  "UP",  # pyupgrade (limited by `requires-python`)
-  "YTT", # flake8-2020 (common issues with Python version checks)
+# ruff only checks a few rules; black formats and isort sorts imports. `select`
+# (not `extend-select`) replaces ruff's defaults. Add a rule only if it is
+# stable and uncontroversial, with a comment saying what it is.
+# `CPY001` is preview-only. `explicit-preview-rules` limits preview to rules
+# selected by their full code, so no other rule changes behaviour.
+preview = true
+explicit-preview-rules = true
+select = [
+  "CPY001", # copyright notice at the top of each file
+  "I002",   # `from __future__ import annotations` in each file (`--fix` adds it)
+  "PTH",    # use pathlib
 ]
+
+[tool.ruff.lint.flake8-copyright]
+# `notice-rgx` is ruff's default, written out. A notice looks like
+# `Copyright (c) 2026 Name`; add `author` to require a particular name.
+notice-rgx = "(?i)Copyright\\s+((?:\\(C\\)|©)\\s+)?\\d{4}((-|,\\s)\\d{4})*"
+# author = "Your Name"
+# Bytes. Skips empty and import-only `__init__.py` files.
+min-file-size = 1024
 
 [tool.ruff.lint.isort]
-# Sort imports within their section independent of the import type
-force-sort-within-sections = true
-known-first-party = ["minchin"]
-# Framework sections are standard boilerplate; an unused one costs nothing.
-# Delete a section's name from `section-order` only if its package clashes.
-section-order = [
-  "future",
-  "standard-library",
-  "django",
-  "pelican",
-  "third-party",
-  "first-party",
-  "local-folder",
-]
+# Rule I002 only; isort does the sorting. Empty files are skipped. Migrations
+# are kept out via `extend-exclude` above; settings files are exempt below.
+required-imports = ["from __future__ import annotations"]
 
-[tool.ruff.lint.isort.sections]
-"django" = ["django"]
-"pelican" = ["pelican"]
+[tool.ruff.lint.per-file-ignores]
+# Settings files hold plain values, with nothing to annotate. Harmless if the
+# file doesn't exist in a project.
+"docs/conf.py" = ["I002"]   # Sphinx
+"pelicanconf.py" = ["I002"] # Pelican
+"publishconf.py" = ["I002"] # Pelican (`from pelicanconf import *`)

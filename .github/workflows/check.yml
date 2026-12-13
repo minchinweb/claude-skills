@@ -21,9 +21,12 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: uv.lock
+      # ruff first: it adds `from __future__ import annotations` (I002), which
+      # isort then sorts and black then formats.
       - run: uv run --only-group dev ruff check --fix
         continue-on-error: true  # leftover (unfixable) problems fail the `lint` job
-      - run: uv run --only-group dev ruff format
+      - run: uv run --only-group dev isort .
+      - run: uv run --only-group dev black .
       - run: uv run --only-group dev taplo format pyproject.toml
       - name: Commit and push any changes
         run: |
