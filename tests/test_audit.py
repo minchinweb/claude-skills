@@ -266,6 +266,21 @@ def test_homeassistant_kind_reports_deviations(ha_repo: Path) -> None:
     assert "H11: README.md has no" in found
 
 
+def test_old_workflows_are_replaced_by_format_check(tooling_repo: Path) -> None:
+    workflows = tooling_repo / ".github" / "workflows"
+    workflows.mkdir(parents=True)
+    for name in ("check.yml", "isort.yml"):
+        (workflows / name).write_text("", encoding="utf8")
+    found = messages(audit(tooling_repo), "A1")
+    assert ".github/workflows/format-check.yaml missing" in found
+    assert any(m.startswith(".github/workflows/check.yml present") for m in found)
+    assert any(m.startswith(".github/workflows/isort.yml present") for m in found)
+    (workflows / "format-check.yaml").write_text("", encoding="utf8")
+    (workflows / "check.yml").unlink()
+    (workflows / "isort.yml").unlink()
+    assert messages(audit(tooling_repo), "A1") == []
+
+
 def test_non_v_tags_are_flagged(tooling_repo: Path) -> None:
     subprocess.run(["git", "init", "-q", str(tooling_repo)], check=True)
     git = ["git", "-C", str(tooling_repo), "-c", "user.name=t", "-c", "user.email=t@t"]

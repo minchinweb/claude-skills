@@ -1,6 +1,9 @@
 Changelog
 =========
 
+- :feature:`-` ``audit`` expects ``.github/workflows/format-check.yaml`` (A1)
+  and flags a leftover ``check.yml`` or ``isort.yml``; this repo's own
+  ``check.yml`` is replaced by it. Bundled style guide is now b62b5b2.
 - :support:`-` this repo now follows the style guide's formatting: black and
   isort, with ruff checking only ``CPY001``, ``I002`` and ``PTH``; files gained
   copyright notices and ``from __future__ import annotations``. The bundled

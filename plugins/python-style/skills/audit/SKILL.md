@@ -80,8 +80,9 @@ leaves the project working:
    `testpaths = ["minchin"]`, and run `uv run pytest`.
 6. **Tasks and CI** (D5, F8, A1-A4): add `update`, `upgrade`, `lint`,
    `format`, `test`, `check` to `tasks.py` (keep existing tasks and the
-   `minchin.releaser` import), copy `check.yml` and `test.yml` from the
-   templates, remove `.pre-commit-config.yaml`.
+   `minchin.releaser` import), copy `format-check.yaml` and `test.yml` from
+   the templates (removing an old `check.yml` or `isort.yml`), remove
+   `.pre-commit-config.yaml`.
 7. **Verify**: `uv run invoke check` must pass, and `uv build` should produce
    a wheel that contains `minchin/<name>/tests` but no top-level `tests`.
    Re-run `audit.py` and show the before/after finding counts.

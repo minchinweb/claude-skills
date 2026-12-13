@@ -355,9 +355,12 @@ def main() -> int:
 
     # --- A: CI -----------------------------------------------------------
     wf = root / ".github" / "workflows"
-    for f, rule in (("check.yml", "A1"), ("test.yml", "A2")):
+    for f, rule in (("format-check.yaml", "A1"), ("test.yml", "A2")):
         if not (wf / f).exists():
             add(rule, f".github/workflows/{f} missing")
+    for old in ("check.yml", "isort.yml"):
+        if (wf / old).exists():
+            add("A1", f".github/workflows/{old} present; format-check.yaml replaces it")
     if (root / ".pre-commit-config.yaml").exists():
         add("A3", ".pre-commit-config.yaml present; pre-commit is not used")
     dependabot = ("dependabot.yaml", "dependabot.yml")
