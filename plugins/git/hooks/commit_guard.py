@@ -72,7 +72,9 @@ def main():
         return 0
     cds = CD.findall(command[: match.end()])
     if cds:
-        target = os.path.expandvars(os.path.expanduser(next(g for g in cds[-1] if g)))
+        target = os.path.expandvars(
+            str(Path(next(g for g in cds[-1] if g)).expanduser())
+        )
         candidate = (
             target if Path(target).is_absolute() else str(Path(cwd or ".") / target)
         )
