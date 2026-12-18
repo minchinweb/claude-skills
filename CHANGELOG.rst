@@ -1,6 +1,9 @@
 Changelog
 =========
 
+- :feature:`-` update the bundled style guide to 04a5de6: ruff (F3) also
+  checks ``F``, ``DJ``, ``N818`` and a list of bugbear rules that catch real
+  bugs; ``audit`` expects that list.
 - :feature:`-` ``audit`` expects ``.github/workflows/format-check.yaml`` (A1)
   and flags a leftover ``check.yml`` or ``isort.yml``; this repo's own
   ``check.yml`` is replaced by it. Bundled style guide is now b62b5b2.

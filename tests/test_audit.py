@@ -92,7 +92,11 @@ def test_ruff_era_config_is_reported(tmp_path: Path) -> None:
     fixes = " | ".join(f"{f['rule']}: {f['msg']}" for f in findings)
     assert "F1: [tool.ruff.format] present" in fixes
     assert "F3: lint.extend-select used" in fixes
-    assert "F3: rules not selected: CPY001 I002" in fixes
+    not_selected = messages(findings, "F3")
+    assert any(
+        m.startswith("rules not selected:") and "CPY001 DJ F I002 N818" in m
+        for m in not_selected
+    )
     assert "F4: no [tool.isort]" in fixes
     assert "F5: no [tool.black]" in fixes
     checks = messages([f for f in findings if f["level"] == "check"], "F3")

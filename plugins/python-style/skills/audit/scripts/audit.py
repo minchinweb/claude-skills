@@ -54,7 +54,38 @@ DEPRECATED_RUFF_TOP = {
     "flake8-copyright",
 }
 # F3: ruff checks exactly these; black formats and isort sorts
-WANTED_RULES = {"CPY001", "I002", "PTH"}
+WANTED_RULES = {
+    "CPY001",
+    "I002",
+    "PTH",
+    "F",
+    "DJ",
+    "N818",
+    # bugbear: only the near-certain bugs, by code
+    "B002",
+    "B003",
+    "B006",
+    "B008",
+    "B012",
+    "B014",
+    "B015",
+    "B016",
+    "B017",
+    "B018",
+    "B019",
+    "B020",
+    "B021",
+    "B023",
+    "B025",
+    "B029",
+    "B030",
+    "B031",
+    "B032",
+    "B033",
+    "B035",
+    "B039",
+    "B904",
+}
 SKIP_DIRS = {
     ".venv",
     "env",
