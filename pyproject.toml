@@ -75,9 +75,10 @@ extend-exclude = [
 ]
 
 [tool.ruff.lint]
-# ruff only checks a few rules; black formats and isort sorts imports. `select`
-# (not `extend-select`) replaces ruff's defaults. Add a rule only if it is
-# stable and uncontroversial, with a comment saying what it is.
+# ruff only checks a short list of rules (STYLE.md F3); black formats and isort
+# sorts imports. `select` (not `extend-select`) replaces ruff's defaults. Add a
+# rule only if it is stable and uncontroversial, with a comment saying what it
+# is.
 # `CPY001` is preview-only. `explicit-preview-rules` limits preview to rules
 # selected by their full code, so no other rule changes behaviour.
 preview = true
@@ -86,6 +87,35 @@ select = [
   "CPY001", # copyright notice at the top of each file
   "I002",   # `from __future__ import annotations` in each file (`--fix` adds it)
   "PTH",    # use pathlib
+  "F",      # pyflakes: undefined names, unused imports, star imports
+  "DJ",     # flake8-django; only matches Django code, so harmless elsewhere
+  "N818",   # exception names end in `Error` (`noqa` a deliberate exception)
+  # bugbear: only near-certain bugs, listed by code so a ruff upgrade doesn't
+  # switch on new ones (not B007/B009/B028: opinions; not B905/B911/B912:
+  # `strict=` on every call)
+  "B002", # `++x` does nothing in Python
+  "B003", # assigning to `os.environ` doesn't change the real environment
+  "B006", # mutable argument default (`def f(x=[])`)
+  "B008", # function call in an argument default (runs once, at import)
+  "B012", # `return`/`break`/`continue` in `finally` swallows the exception
+  "B014", # duplicate exception in one handler
+  "B015", # comparison that does nothing (meant `=` or `assert`?)
+  "B016", # raising a literal
+  "B017", # `assertRaises(Exception)` / `pytest.raises(Exception)`
+  "B018", # expression that does nothing
+  "B019", # `lru_cache`/`cache` on a method keeps `self` alive
+  "B020", # loop variable overwrites the iterable
+  "B021", # f-string as a docstring (Python doesn't see it as one)
+  "B023", # function in a loop uses the loop variable (late binding)
+  "B025", # duplicate exception in a `try`'s handlers
+  "B029", # `except ()` catches nothing
+  "B030", # `except` with something that isn't an exception class
+  "B031", # `itertools.groupby` group used twice (empty the second time)
+  "B032", # `x: 1` where `x = 1` was meant
+  "B033", # duplicate item in a set literal
+  "B035", # dict comprehension with a constant key
+  "B039", # mutable `ContextVar` default
+  "B904", # `raise` inside `except` without `from err` / `from None`
 ]
 
 [tool.ruff.lint.flake8-copyright]

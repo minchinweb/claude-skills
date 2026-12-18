@@ -1,6 +1,8 @@
 Changelog
 =========
 
+- :support:`-` this repo's ruff checks F3's longer list too (``F``, ``DJ``,
+  ``N818`` and bugbear rules)
 - :feature:`-` update the bundled style guide to 04a5de6: ruff (F3) also
   checks ``F``, ``DJ``, ``N818`` and a list of bugbear rules that catch real
   bugs; ``audit`` expects that list.
