@@ -13,7 +13,7 @@ dev = [
   "invoke >= 2.2",
   "isort >= 9.0",
   "pytest >= 8",
-  "ruff >= 0.17",
+  "ruff>=0.17.8",
   "taplo >= 0.9",               # formats pyproject.toml
   "validate-pyproject >= 0.24", # checks pyproject.toml against the schemas
 ]
